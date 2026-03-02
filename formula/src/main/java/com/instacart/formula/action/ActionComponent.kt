@@ -33,20 +33,16 @@ internal class ActionComponent<Input, State, Event> internal constructor(
     }
 
     override fun onDetached(scheduler: LifecycleScheduler) {
-        // Disable listener for non-terminating action.
-        if (action !is TerminateEventAction) {
-            listener.performTermination()
-        }
-
+        listener.performTermination()
         scheduler.scheduleTerminateEffect(this::performTermination)
     }
 
     override fun performTermination() {
+        state = ActiveState.TERMINATED
+
         delegate.inspector?.onActionFinished(delegate.formulaType, this)
         delegate.runSafe { cancelable?.cancel() }
         cancelable = null
-
-        state = ActiveState.TERMINATED
     }
 
     // ==========================================================================

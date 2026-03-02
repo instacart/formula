@@ -55,10 +55,10 @@ Action.onInit().onEvent {
 }
 ```
 
-Emits when action is terminated (state transitions are discarded, only side effects):
+Runs a side effect when the declaration is removed or its formula terminates:
 ```kotlin
-Action.onTerminate().onEvent {
-    transition { analytics.trackCloseEvent() }
+Action.onTerminate {
+    analytics.trackCloseEvent()
 }
 ```
 
