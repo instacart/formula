@@ -15,6 +15,7 @@ import com.instacart.formula.plugin.Inspector
 import com.instacart.formula.plugin.Plugin
 import com.instacart.formula.plugin.withPlugin
 import com.instacart.formula.rxjava3.RxAction
+import com.instacart.formula.subjects.ActionReplacedWithQueuedEventFormula
 import com.instacart.formula.subjects.ChildActionFiresParentEventOnStart
 import com.instacart.formula.subjects.ChildErrorAfterToggleFormula
 import com.instacart.formula.subjects.ChildMessageNoParentStateChange
@@ -906,6 +907,16 @@ class FormulaRuntimeTest {
             .assertRunning("1")
             .updateStreams("2")
             .assertRunning("2")
+    }
+
+    @Test
+    fun `queued event of an action replaced by a key change is dropped`() = runTest {
+        ActionReplacedWithQueuedEventFormula().test(this)
+            .input(Unit)
+            .output {
+                val expected = ActionReplacedWithQueuedEventFormula.State(key = 2, events = listOf("first@1"))
+                assertThat(this).isEqualTo(expected)
+            }
     }
 
     @Test

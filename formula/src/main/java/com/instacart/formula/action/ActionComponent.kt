@@ -34,6 +34,11 @@ internal class ActionComponent<Input, State, Event> internal constructor(
     }
 
     override fun onDetached(scheduler: LifecycleScheduler) {
+        // Disable the listener now, so events this action already queued don't run against its
+        // last snapshot. Terminate actions emit during termination, so they keep their listener.
+        if (action !is TerminateEventAction) {
+            listener.performTermination()
+        }
         scheduler.scheduleTerminateEffect(this::performTermination)
     }
 
