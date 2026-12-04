@@ -31,7 +31,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":formula-rxjava3"))
+    implementation(project(":formula"))
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)
     implementation(libs.lifecycle.runtime.ktx)
@@ -41,7 +41,6 @@ dependencies {
     testImplementation(libs.androidx.test.runner)
     testImplementation(libs.androidx.test.junit)
     testImplementation(libs.coroutines.test)
-    testImplementation(libs.coroutines.rx3)
     testImplementation(libs.espresso.core)
     testImplementation(libs.kotlin.reflect)
     testImplementation(libs.mockito.core)

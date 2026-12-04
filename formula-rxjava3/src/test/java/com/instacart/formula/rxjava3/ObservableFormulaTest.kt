@@ -2,8 +2,8 @@ package com.instacart.formula.rxjava3
 
 import com.google.common.truth.Truth.assertThat
 import com.instacart.formula.test.test
-import com.jakewharton.rxrelay3.PublishRelay
 import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
@@ -27,7 +27,7 @@ class ObservableFormulaTest {
     }
 
     @Test fun `initial value and then subsequent events`() = runTest {
-        val relay = PublishRelay.create<Int>()
+        val relay = PublishSubject.create<Int>()
         val formula = object : ObservableFormula<String, Int>() {
             override fun initialValue(input: String): Int = 0
 
@@ -39,9 +39,9 @@ class ObservableFormulaTest {
         formula.test(this)
             .input("initial")
             .apply {
-                relay.accept(1)
-                relay.accept(2)
-                relay.accept(3)
+                relay.onNext(1)
+                relay.onNext(2)
+                relay.onNext(3)
             }
             .apply {
                 assertThat(values()).containsExactly(0, 1, 2, 3).inOrder()

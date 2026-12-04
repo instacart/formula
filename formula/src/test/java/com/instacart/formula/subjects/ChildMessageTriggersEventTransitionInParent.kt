@@ -3,17 +3,17 @@ package com.instacart.formula.subjects
 import com.instacart.formula.Formula
 import com.instacart.formula.Snapshot
 import com.instacart.formula.rxjava3.RxAction
-import com.jakewharton.rxrelay3.PublishRelay
 import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.subjects.PublishSubject
 
 object ChildMessageTriggersEventTransitionInParent {
     fun formula() = TestFormula()
 
     class Service {
-        private val relay: PublishRelay<Unit> = PublishRelay.create()
+        private val relay: PublishSubject<Unit> = PublishSubject.create()
 
         fun trigger() {
-            relay.accept(Unit)
+            relay.onNext(Unit)
         }
 
         fun serviceEvents(): Observable<Unit> {

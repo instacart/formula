@@ -61,11 +61,9 @@ robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectr
 
 rxjava = { module = "io.reactivex.rxjava3:rxjava", version = "3.1.6" }
 rxandroid = { module = "io.reactivex.rxjava3:rxandroid", version = "3.0.0" }
-rxrelay = { module = "com.jakewharton.rxrelay3:rxrelay", version = "3.0.1" }
 
 truth = { module = "com.google.truth:truth", version = "1.1.5" }
 junit = { module = "junit:junit", version = "4.13.2" }
-rxrelays = { module = "com.jakewharton.rxrelay3:rxrelay", version = "3.0.1" }
 
 mockito-core = { module = "org.mockito:mockito-core", version = "5.8.0" }
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version = "5.2.1" }

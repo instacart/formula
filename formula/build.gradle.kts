@@ -15,7 +15,6 @@ dependencies {
     testImplementation(project(":formula-rxjava3"))
     testImplementation(libs.truth)
     testImplementation(libs.junit)
-    testImplementation(libs.rxrelays)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.turbine)
 }
