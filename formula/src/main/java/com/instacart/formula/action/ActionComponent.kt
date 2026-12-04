@@ -17,7 +17,6 @@ internal class ActionComponent<Input, State, Event> internal constructor(
 ) : DeferredAction<Event>, Action.Emitter<Event>, LifecycleComponent {
     enum class ActiveState {
         DEFAULT,
-        TERMINATING,
         TERMINATED
     }
 
@@ -34,15 +33,19 @@ internal class ActionComponent<Input, State, Event> internal constructor(
     }
 
     override fun onDetached(scheduler: LifecycleScheduler) {
+        // Disable listener for non-terminating action.
+        if (action !is TerminateEventAction) {
+            listener.performTermination()
+        }
+
         scheduler.scheduleTerminateEffect(this::performTermination)
     }
 
     override fun performTermination() {
-        state = ActiveState.TERMINATING
         delegate.inspector?.onActionFinished(delegate.formulaType, this)
         delegate.runSafe { cancelable?.cancel() }
-
         cancelable = null
+
         state = ActiveState.TERMINATED
     }
 
@@ -51,7 +54,7 @@ internal class ActionComponent<Input, State, Event> internal constructor(
     // ==========================================================================
 
     override fun onEvent(event: Event) {
-        if (canFireEvent()) {
+        if (state != ActiveState.TERMINATED) {
             listener.invoke(event)
         }
     }
@@ -71,16 +74,6 @@ internal class ActionComponent<Input, State, Event> internal constructor(
 
         delegate.runSafe {
             cancelable = action.start(delegate.scope, this)
-        }
-    }
-
-    private fun canFireEvent(): Boolean {
-        return when (state) {
-            ActiveState.DEFAULT -> true
-            ActiveState.TERMINATED -> false
-            ActiveState.TERMINATING -> {
-                action is TerminateEventAction
-            }
         }
     }
 }
