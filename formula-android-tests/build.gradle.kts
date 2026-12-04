@@ -31,7 +31,6 @@ dependencies {
     testImplementation(libs.androidx.test.junit)
     testImplementation(libs.androidx.test.rules)
     testImplementation(libs.androidx.test.runner)
-    testImplementation(libs.coroutines.rx3)
     testImplementation(libs.espresso.core)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
