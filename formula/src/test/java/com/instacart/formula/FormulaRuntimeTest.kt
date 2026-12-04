@@ -2,6 +2,7 @@ package com.instacart.formula
 
 import com.google.common.truth.Truth.assertThat
 import com.instacart.formula.actions.EmptyAction
+import com.instacart.formula.actions.EmitterAction
 import com.instacart.formula.batch.StateBatchScheduler
 import com.instacart.formula.internal.ClearPluginsRule
 import com.instacart.formula.runtime.FormulaKey
@@ -37,6 +38,7 @@ import com.instacart.formula.subjects.ExtremelyNestedFormula
 import com.instacart.formula.subjects.FromObservableWithInputFormula
 import com.instacart.formula.subjects.HasChildFormula
 import com.instacart.formula.subjects.HasChildrenFormula
+import com.instacart.formula.subjects.IncrementActionFormula as NullableActionIncrementActionFormula
 import com.instacart.formula.subjects.IncrementingDispatcher
 import com.instacart.formula.subjects.InputChangeWhileFormulaRunningRobot
 import com.instacart.formula.subjects.KeyFormula
@@ -854,6 +856,25 @@ class FormulaRuntimeTest {
     }
 
     // Action test cases
+
+    @Test
+    fun `queued action event is ignored after its action is removed`() = runTest {
+        val action = EmitterAction()
+        val withoutAction = NullableActionIncrementActionFormula.Input(action = null)
+        val inspector = object : Inspector {
+            override fun onInputChanged(formulaType: Class<*>, prevInput: Any?, newInput: Any?) {
+                if (newInput == withoutAction) {
+                    // The action is still attached, but its transition must wait for evaluation.
+                    action.emit()
+                }
+            }
+        }
+
+        NullableActionIncrementActionFormula().test(this, inspector = inspector)
+            .input(NullableActionIncrementActionFormula.Input(action))
+            .input(withoutAction)
+            .output { assertThat(this).isEqualTo(0) }
+    }
 
     @Test
     fun `action event triggers a state change`() = runTest {
