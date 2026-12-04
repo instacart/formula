@@ -36,7 +36,6 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.rxrelay)
     implementation(libs.rxandroid)
 
     testImplementation(libs.junit)

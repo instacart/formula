@@ -1,10 +1,9 @@
 package com.instacart.formula.rxjava3
 
-import com.google.common.truth.Truth
 import com.google.common.truth.Truth.assertThat
 import com.instacart.formula.test.test
-import com.jakewharton.rxrelay3.PublishRelay
 import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -18,16 +17,16 @@ class RxActionTest {
     }
 
     @Test fun `fromObservable cancellation stops emissions`() = runTest {
-        val relay = PublishRelay.create<String>()
+        val relay = PublishSubject.create<String>()
         RxAction.fromObservable { relay }.test {
             assertValues()
 
-            relay.accept("a")
+            relay.onNext("a")
             assertValues("a")
 
             cancel()
 
-            relay.accept("b")
+            relay.onNext("b")
             assertValues("a")
         }
     }

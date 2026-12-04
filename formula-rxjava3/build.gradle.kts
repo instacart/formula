@@ -16,5 +16,4 @@ dependencies {
     testImplementation(project(":formula-test"))
     testImplementation(libs.truth)
     testImplementation(libs.junit)
-    testImplementation(libs.rxrelays)
 }

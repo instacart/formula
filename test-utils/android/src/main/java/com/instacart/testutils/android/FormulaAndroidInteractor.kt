@@ -2,22 +2,24 @@ package com.instacart.testutils.android
 
 import com.instacart.formula.android.ActivityStoreContext
 import com.instacart.testutils.android.TestActivityConfigurator.ActivityContextInitEvent
-import com.jakewharton.rxrelay3.PublishRelay
-import io.reactivex.rxjava3.core.Observable
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flatMapLatest
 
 class FormulaAndroidInteractor {
     private val activityContexts = mutableListOf<ActivityContextInitEvent>()
-    private val relay = PublishRelay.create<Unit>()
+    private val relay = MutableSharedFlow<Unit>(extraBufferCapacity = Int.MAX_VALUE, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     internal fun onActivityContextInitialized(event: ActivityContextInitEvent) {
         activityContexts.add(event)
-        relay.accept(Unit)
+        relay.tryEmit(Unit)
     }
 
     fun <T : Any> selectEvents(
-        selector: (ActivityStoreContext<*>) -> Observable<T>
-    ): Observable<T> {
-        return relay.switchMap {
+        selector: (ActivityStoreContext<*>) -> Flow<T>
+    ): Flow<T> {
+        return relay.flatMapLatest {
             selector(lastActivityContext())
         }
     }
