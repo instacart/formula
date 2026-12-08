@@ -1854,18 +1854,15 @@ class FormulaRuntimeTest {
     }
 
     @Test
-    fun `propagate error up when child emits error during initial evaluation`() = runTest {
-        val child = object : StatelessFormula<Unit, Int>() {
-            override fun Snapshot<Unit, Unit>.evaluate(): Int {
+    fun `propagate error up when nullable child emits error before its first output`() = runTest {
+        val child = object : StatelessFormula<Unit, Int?>() {
+            override fun Snapshot<Unit, Unit>.evaluate(): Int? {
                 throw IllegalStateException("evaluation error")
             }
         }
 
-        val parent = object : StatelessFormula<Unit, Int>() {
-            override fun Snapshot<Unit, Unit>.evaluate(): Int {
-                val value = context.child(child)
-                return value
-            }
+        val parent = object : StatelessFormula<Unit, Int?>() {
+            override fun Snapshot<Unit, Unit>.evaluate(): Int? = context.child(child)
         }
 
         parent.test(this, failOnError = false).input(Unit).apply {
@@ -1904,6 +1901,30 @@ class FormulaRuntimeTest {
             output { assertThat(this).isEqualTo(Pair(2, 0)) }
             assertThat(errors()).hasSize(1)
         }
+    }
+
+    @Test
+    fun `return last null output when child fails and when it is already terminated`() = runTest {
+        val error = IllegalStateException("evaluation error")
+        val child = object : StatelessFormula<Int?, Int?>() {
+            override fun Snapshot<Int?, Unit>.evaluate(): Int? {
+                if (input != null) throw error
+                return null
+            }
+        }
+
+        val parent = object : StatelessFormula<Int?, Int?>() {
+            override fun Snapshot<Int?, Unit>.evaluate(): Int? = context.child(child, input) ?: input
+        }
+
+        parent.test(this, failOnError = false)
+            .input(null)
+            .input(1)
+            .input(2)
+            .apply {
+                assertThat(values()).containsExactly(null, 1, 2).inOrder()
+                assertThat(errors()).containsExactly(error)
+            }
     }
 
     @Test

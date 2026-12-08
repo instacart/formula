@@ -238,7 +238,7 @@ internal class FormulaManagerImpl<Input, State, Output>(
         val manager = findOrInitChildManager(key, formula, input)
 
         if (manager.isTerminated()) {
-            return manager.lastOutput() ?: run {
+            return manager.lastOutputOrElse {
                 /**
                  * This block should never be reached as we should have been terminated as well.
                  */
@@ -253,7 +253,7 @@ internal class FormulaManagerImpl<Input, State, Output>(
             throw e
         } catch (e: Throwable) {
             // Use last output if available, otherwise cascade the exception up
-            manager.lastOutput() ?: throw e
+            manager.lastOutputOrElse { throw e }
         }
     }
 
@@ -353,8 +353,9 @@ internal class FormulaManagerImpl<Input, State, Output>(
         }
     }
 
-    override fun lastOutput(): Output? {
-        return frame?.output
+    override fun lastOutputOrElse(onMissing: () -> Output): Output {
+        val lastFrame = frame ?: return onMissing()
+        return lastFrame.output
     }
 
     /**

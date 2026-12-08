@@ -19,9 +19,9 @@ internal interface FormulaManager<Input, Output> {
     fun run(input: Input): Output
 
     /**
-     * Returns the last output produced by the formula or null.
+     * Returns the last output (which may be null), or calls [onMissing] if no output exists.
      */
-    fun lastOutput(): Output?
+    fun lastOutputOrElse(onMissing: () -> Output): Output
 
     fun isTerminated(): Boolean
 }
