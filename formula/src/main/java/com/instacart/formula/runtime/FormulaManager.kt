@@ -19,9 +19,9 @@ internal interface FormulaManager<Input, Output> {
     fun run(input: Input): Output
 
     /**
-     * Returns the last output (which may be null), or calls [onMissing] if no output exists.
+     * Returns the last evaluation frame, or null if the formula has not produced output yet.
      */
-    fun lastOutputOrElse(onMissing: () -> Output): Output
+    fun lastFrame(): Frame<Input, *, Output>?
 
     fun isTerminated(): Boolean
 }
