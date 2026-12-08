@@ -13,7 +13,7 @@ import org.junit.Test
  */
 class DirectRuntimeTest {
 
-    @Test fun `requireInput will throw illegal state exception if it is null`() {
+    @Test fun `requireInput throws before the first input`() {
         val root = InputIdentityFormula<Int>()
 
         val onOutput = TestEventCallback<Int>()
@@ -27,6 +27,61 @@ class DirectRuntimeTest {
             runtime.requireInput()
         }
         assertThat(result.errorOrNull()).isInstanceOf(IllegalStateException::class.java)
+    }
+
+    @Test fun `null input and output are present after the first run`() {
+        val root = object : StatelessFormula<String?, String?>() {
+            override fun Snapshot<String?, Unit>.evaluate(): String? = input
+        }
+        val onOutput = TestEventCallback<String?>()
+        val runtime = FormulaRuntime(formula = root, config = RuntimeConfig())
+        runtime.setOnOutput(onOutput)
+
+        assertThat(Try { runtime.requireOutput() }.errorOrNull()).isInstanceOf(IllegalStateException::class.java)
+
+        runtime.onInput(null)
+
+        assertThat(runtime.requireInput()).isNull()
+        assertThat(runtime.requireOutput()).isNull()
+        assertThat(onOutput.values()).containsExactly(null as String?)
+    }
+
+    @Test fun `key changes reset state when input transitions to or from null`() {
+        val root = object : Formula<String?, Int, Int>() {
+            override fun key(input: String?): Any? = input
+
+            override fun initialState(input: String?): Int = input?.length ?: 0
+
+            override fun Snapshot<String?, Int>.evaluate(): Int = state
+        }
+        val onOutput = TestEventCallback<Int>()
+        val runtime = FormulaRuntime(formula = root, config = RuntimeConfig())
+        runtime.setOnOutput(onOutput)
+
+        runtime.onInput(null)
+        runtime.onInput("key")
+        runtime.onInput(null)
+
+        assertThat(onOutput.values()).containsExactly(0, 3, 0).inOrder()
+    }
+
+    @Test fun `publishing another null in the output callback delivers it after the callback returns`() {
+        val root = object : StatelessFormula<Int, String?>() {
+            override fun Snapshot<Int, Unit>.evaluate(): String? = null
+        }
+        val outputs = mutableListOf<String?>()
+        val runtime = FormulaRuntime(formula = root, config = RuntimeConfig())
+        runtime.setOnOutput { output ->
+            outputs.add(output)
+            if (outputs.size == 1) {
+                runtime.onInput(1)
+                assertThat(outputs).hasSize(1)
+            }
+        }
+
+        runtime.onInput(0)
+
+        assertThat(outputs).containsExactly(null, null)
     }
 
     @Test fun `requireManager will throw illegal state exception if it is null`() {

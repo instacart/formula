@@ -238,12 +238,9 @@ internal class FormulaManagerImpl<Input, State, Output>(
         val manager = findOrInitChildManager(key, formula, input)
 
         if (manager.isTerminated()) {
-            return manager.lastOutput() ?: run {
-                /**
-                 * This block should never be reached as we should have been terminated as well.
-                 */
-                throw IllegalStateException("Child formula manager is terminated but has no last output")
-            }
+            val lastFrame = manager.lastFrame()
+                ?: throw IllegalStateException("Child formula manager is terminated but has no last output")
+            return lastFrame.output
         }
 
         return try {
@@ -253,7 +250,8 @@ internal class FormulaManagerImpl<Input, State, Output>(
             throw e
         } catch (e: Throwable) {
             // Use last output if available, otherwise cascade the exception up
-            manager.lastOutput() ?: throw e
+            val lastFrame = manager.lastFrame() ?: throw e
+            lastFrame.output
         }
     }
 
@@ -353,9 +351,7 @@ internal class FormulaManagerImpl<Input, State, Output>(
         }
     }
 
-    override fun lastOutput(): Output? {
-        return frame?.output
-    }
+    override fun lastFrame(): Frame<Input, State, Output>? = frame
 
     /**
      * Called after [evaluate] to remove detached children, stop detached actions and start

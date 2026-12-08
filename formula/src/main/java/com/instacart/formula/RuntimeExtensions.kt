@@ -20,7 +20,7 @@ import kotlin.coroutines.CoroutineContext
  *
  * @param scope Formula will be launched using this coroutine scope.
  */
-fun <Output : Any> IFormula<Unit, Output>.runAsStateFlow(
+fun <Output> IFormula<Unit, Output>.runAsStateFlow(
     scope: CoroutineScope,
 ): StateFlow<Output> {
     return runAsStateFlow(scope, Unit)
@@ -32,7 +32,7 @@ fun <Output : Any> IFormula<Unit, Output>.runAsStateFlow(
  * @param scope Formula will be launched using this coroutine scope.
  * @param input Input used to start the formula
  */
-fun <Input : Any, Output : Any> IFormula<Input, Output>.runAsStateFlow(
+fun <Input, Output> IFormula<Input, Output>.runAsStateFlow(
     scope: CoroutineScope,
     input: Input,
 ): StateFlow<Output> {
@@ -55,20 +55,20 @@ fun <Input : Any, Output : Any> IFormula<Input, Output>.runAsStateFlow(
     return stateFlow
 }
 
-fun <Output : Any> IFormula<Unit, Output>.toFlow(
+fun <Output> IFormula<Unit, Output>.toFlow(
     config: RuntimeConfig? = null,
 ): Flow<Output> {
     return toFlow(input = Unit, config)
 }
 
-fun <Input : Any, Output : Any> IFormula<Input, Output>.toFlow(
+fun <Input, Output> IFormula<Input, Output>.toFlow(
     input: Input,
     config: RuntimeConfig? = null,
 ): Flow<Output> {
     return toFlow(input = flowOf(input), config)
 }
 
-fun <Input : Any, Output : Any> IFormula<Input, Output>.toFlow(
+fun <Input, Output> IFormula<Input, Output>.toFlow(
     input: Flow<Input>,
     config: RuntimeConfig? = null,
 ): Flow<Output> {
@@ -79,7 +79,7 @@ fun <Input : Any, Output : Any> IFormula<Input, Output>.toFlow(
     )
 }
 
-private fun <Input : Any, Output : Any> start(
+private fun <Input, Output> start(
     input: Flow<Input>,
     formula: IFormula<Input, Output>,
     config: RuntimeConfig?,
@@ -102,7 +102,7 @@ private fun <Input : Any, Output : Any> start(
 }
 
 
-private fun <Input : Any, Output : Any> IFormula<Input, Output>.asRuntime(
+private fun <Input, Output> IFormula<Input, Output>.asRuntime(
     coroutineContext: CoroutineContext,
     config: RuntimeConfig?,
 ): FormulaRuntime<Input, Output> {

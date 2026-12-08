@@ -19,7 +19,7 @@ import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.coroutines.CoroutineContext
 
-class TestFormulaObserver<Input : Any, Output : Any, FormulaT : IFormula<Input, Output>>(
+class TestFormulaObserver<Input, Output, FormulaT : IFormula<Input, Output>>(
     parentContext: CoroutineContext,
     private val failOnError: Boolean,
     isValidationEnabled: Boolean,

@@ -3,11 +3,35 @@ package com.instacart.formula
 import app.cash.turbine.test
 import com.google.common.truth.Truth
 import com.instacart.formula.test.CountingInspector
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class FlowRuntimeTest {
+
+    @Test
+    fun `toFlow delivers nullable inputs and deduplicates consecutive null outputs`() = runTest {
+        val formula = object : StatelessFormula<String?, String?>() {
+            override fun Snapshot<String?, Unit>.evaluate(): String? = input
+        }
+        val inputs = MutableSharedFlow<String?>(replay = 1)
+        inputs.emit(null)
+
+        formula.toFlow(inputs).test {
+            Truth.assertThat(awaitItem()).isNull()
+
+            inputs.emit("value")
+            Truth.assertThat(awaitItem()).isEqualTo("value")
+
+            inputs.emit(null)
+            Truth.assertThat(awaitItem()).isNull()
+
+            inputs.emit(null)
+            testScheduler.runCurrent()
+            expectNoEvents()
+        }
+    }
 
     @Test
     fun `toFlow with unit input and no config`() {

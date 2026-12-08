@@ -21,7 +21,7 @@ import kotlin.coroutines.coroutineContext
  *
  * Note: Formula won't start until you pass it an [input][TestFormulaObserver.input].
  */
-fun <Input : Any, Output : Any, F: IFormula<Input, Output>> F.test(
+fun <Input, Output, F : IFormula<Input, Output>> F.test(
     parentScope: CoroutineScope,
     isValidationEnabled: Boolean = true,
     failOnError: Boolean = true,
@@ -42,7 +42,7 @@ fun <Input : Any, Output : Any, F: IFormula<Input, Output>> F.test(
  *
  * Note: Formula won't start until you pass it an [input][TestFormulaObserver.input].
  */
-fun <Input : Any, Output : Any, F: IFormula<Input, Output>> F.test(
+fun <Input, Output, F : IFormula<Input, Output>> F.test(
     parentContext: CoroutineContext,
     isValidationEnabled: Boolean = true,
     failOnError: Boolean = true,
@@ -64,7 +64,7 @@ fun <Input : Any, Output : Any, F: IFormula<Input, Output>> F.test(
  *
  * Note: Formula won't start until you pass it an [input][TestFormulaObserver.input].
  */
-fun <Input : Any, Output : Any, F: IFormula<Input, Output>> F.testUnscoped(
+fun <Input, Output, F : IFormula<Input, Output>> F.testUnscoped(
     isValidationEnabled: Boolean = true,
     failOnError: Boolean = true,
     inspector: Inspector? = null,

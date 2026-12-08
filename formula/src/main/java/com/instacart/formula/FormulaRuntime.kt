@@ -18,9 +18,9 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
 /**
- * Takes a [Formula] and creates an Observable<Output> from it.
+ * Runs a [Formula], accepting input updates and delivering its output. Both types may be nullable.
  */
-class FormulaRuntime<Input : Any, Output : Any>(
+class FormulaRuntime<Input, Output>(
     coroutineContext: CoroutineContext = EmptyCoroutineContext,
     private val formula: IFormula<Input, Output>,
     private val config: RuntimeConfig,
@@ -53,7 +53,7 @@ class FormulaRuntime<Input : Any, Output : Any>(
     @Volatile
     private var manager: FormulaManagerImpl<Input, *, Output>? = null
 
-    private var input: Input? = null
+    private var input: Any? = NONE
     private var key: Any? = null
 
     /**
@@ -101,10 +101,10 @@ class FormulaRuntime<Input : Any, Output : Any>(
     /**
      * Pending output to be emitted to the formula subscriber.
      */
-    private var pendingOutput = AtomicReference<Output>()
-    private var isEmitting = AtomicBoolean(false)
+    private val pendingOutput = AtomicReference<Any?>(NONE)
+    private val isEmitting = AtomicBoolean(false)
 
-    @Volatile private var output: Output? = null
+    @Volatile private var output: Any? = NONE
     @Volatile private var onOutput: ((Output) -> Unit)? = null
 
     override val onError: (FormulaError) -> Unit = {
@@ -122,17 +122,14 @@ class FormulaRuntime<Input : Any, Output : Any>(
         }
     }
 
-    private fun isKeyValid(input: Input): Boolean {
-        return this.input == null || key == formula.key(input)
-    }
-
     private fun onInputInternal(input: Input) {
         if (isRuntimeTerminated) return
 
-        val isKeyValid = isKeyValid(input)
+        val newKey = formula.key(input)
+        val isKeyValid = this.input === NONE || key == newKey
 
         this.input = input
-        this.key = formula.key(input)
+        this.key = newKey
 
         val current = manager
         if (current == null) {
@@ -168,13 +165,13 @@ class FormulaRuntime<Input : Any, Output : Any>(
     }
 
     /**
-     * Returns an [Output] value or throws an exception if it's not available yet. The two reasons
-     * why output would not be available are:
-     * - [onInput] was never called or not finished running. Use [Dispatcher.None] to ensure it executes immediately.
-     * - There was an error during formula evaluation.
+     * Returns the latest [Output], including `null` for nullable outputs, or throws if no output
+     * has been produced yet. This can happen if [onInput] has not run or the initial evaluation failed.
      */
     fun requireOutput(): Output {
-        return output ?: throw IllegalStateException("Output is not available yet")
+        val value = output
+        check(value !== NONE) { "Output is not available yet" }
+        return castValue(value)
     }
 
     private fun terminateInternal() {
@@ -315,8 +312,8 @@ class FormulaRuntime<Input : Any, Output : Any>(
      */
     private fun runFormula(manager: FormulaManagerImpl<Input, *, Output>, currentInput: Input) {
         val newValue = manager.run(currentInput)
-        pendingOutput.set(newValue)
         output = newValue
+        pendingOutput.set(newValue)
 
         if (isValidationEnabled) {
             try {
@@ -357,25 +354,18 @@ class FormulaRuntime<Input : Any, Output : Any>(
      * Emits output to the formula subscriber.
      */
     private fun emitOutputIfNeeded() {
-        var output = pendingOutput.get()
-        while (output != null) {
-            if (isEmitting.compareAndSet(false, true)) {
-                if (!isRuntimeTerminated && manager?.isTerminated() != true) {
-                    onOutput?.invoke(output)
+        while (pendingOutput.get() !== NONE && isEmitting.compareAndSet(false, true)) {
+            try {
+                // Claim before invoking the subscriber so a new publication of the same value
+                // is not cleared after the callback returns.
+                val value = pendingOutput.getAndSet(NONE)
+                if (value !== NONE && !isRuntimeTerminated && manager?.isTerminated() != true) {
+                    onOutput?.invoke(castValue(value))
                 }
-
-                // If it is still our output, we try to clear it
-                pendingOutput.compareAndSet(output, null)
-
-                // Allow others to take on the processing
+            } finally {
                 isEmitting.set(false)
-
-                // Check if there is another update and try to process if no-one else has taken over
-                output = pendingOutput.get()
-            } else {
-                // Someone else is emitting the value
-                output = null
             }
+            // Recheck after releasing ownership in case a publisher couldn't acquire it.
         }
     }
 
@@ -408,11 +398,21 @@ class FormulaRuntime<Input : Any, Output : Any>(
 
     // Visible for testing
     internal fun requireInput(): Input {
-        return checkNotNull(input)
+        val value = input
+        check(value !== NONE) { "Input is not available yet" }
+        return castValue(value)
     }
 
     // Visible for testing
     internal fun requireManager(): FormulaManagerImpl<Input, *, Output> {
         return checkNotNull(manager)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> castValue(value: Any?): T = value as T
+
+    private companion object {
+        // Unlike null, this value is never a formula input or output.
+        private val NONE = Any()
     }
 }

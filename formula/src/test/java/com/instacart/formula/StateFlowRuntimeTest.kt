@@ -45,6 +45,28 @@ class StateFlowRuntimeTest {
         }
     }
 
+    @Test fun `nullable state flow delivers its initial null and subsequent values`() = runTest {
+        val events = MutableSharedFlow<String?>(extraBufferCapacity = 1)
+        val formula = object : Formula<String?, String?, String?>() {
+            override fun initialState(input: String?): String? = input
+
+            override fun Snapshot<String?, String?>.evaluate(): String? {
+                Action.fromFlow { events }.onEvent { transition(it) }
+                return state
+            }
+        }
+
+        formula.runAsStateFlow(backgroundScope, input = null).test {
+            assertThat(awaitItem()).isNull()
+
+            events.emit("value")
+            assertThat(awaitItem()).isEqualTo("value")
+
+            events.emit(null)
+            assertThat(awaitItem()).isNull()
+        }
+    }
+
     @Test fun `state updates are propagated`() = runTest {
         val eventBus = MutableSharedFlow<Int>(
             extraBufferCapacity = Int.MAX_VALUE,
