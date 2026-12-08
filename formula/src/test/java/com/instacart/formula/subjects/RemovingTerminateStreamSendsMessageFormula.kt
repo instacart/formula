@@ -18,9 +18,7 @@ class RemovingTerminateStreamSendsMessageFormula : StatelessFormula<RemovingTerm
     private fun Snapshot<Input, Unit>.notifyOnTerminate() {
         val onTerminate = input.onTerminate
         if (onTerminate != null) {
-            Action.onTerminate().onEvent {
-                transition(onTerminate)
-            }
+            Action.onTerminate(effect = onTerminate)
         }
     }
 }

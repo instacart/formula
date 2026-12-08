@@ -44,7 +44,8 @@
 **Actions:**
 - Declare actions on the `Snapshot` receiver during `evaluate()`. Inline simple declarations and extract groups into private `Snapshot` extension helpers when useful.
 - The runtime keeps actions active while they are declared and cancels them when omitted or when their key changes.
-- Common: `Action.onInit()`, `Action.onData(value)`, `Action.onTerminate()`, `Action.fromFlow { }`, `Action.launch { }`.
+- Common: `Action.onInit()`, `Action.onData(value)`, `Action.fromFlow { }`, `Action.launch { }`.
+- Use `Action.onTerminate { }` for side effects when the declaration is removed or the formula terminates.
 - Attach handler: `action.onEvent { event -> transition() }`.
 - Actions identified by key + call site (positional memoization).
 

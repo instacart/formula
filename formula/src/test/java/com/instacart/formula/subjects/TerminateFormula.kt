@@ -11,8 +11,8 @@ class TerminateFormula : StatelessFormula<Unit, Unit>() {
     var timesTerminateCalled = 0
 
     override fun Snapshot<Unit, Unit>.evaluate(): Unit {
-        Action.onTerminate().onEvent {
-            transition { timesTerminateCalled += 1 }
+        Action.onTerminate {
+            timesTerminateCalled += 1
         }
 
         return Unit

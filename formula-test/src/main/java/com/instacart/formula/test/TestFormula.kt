@@ -72,9 +72,8 @@ class TestFormula<Input, Output> internal constructor(
             }
         )
 
-        Action.onTerminate().onEvent {
+        Action.onTerminate {
             runningInstanceManager.onTerminate(state.uniqueIdentifier)
-            none()
         }
         return state.output
     }

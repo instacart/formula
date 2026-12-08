@@ -236,10 +236,8 @@ class FormulaRuntimeTest {
             }
 
             private fun Snapshot<Int, Unit>.notifyOnTerminationAndRestart() {
-                Action.onTerminate().onEvent {
-                    transition {
-                        terminationCallback.invoke(input)
-                    }
+                Action.onTerminate {
+                    terminationCallback.invoke(input)
                 }
 
                 if (input == 0) {
@@ -274,10 +272,8 @@ class FormulaRuntimeTest {
             }
 
             private fun Snapshot<Int, Unit>.disposeOnInitialization() {
-                Action.onTerminate().onEvent {
-                    transition {
-                        terminationCallback.invoke(input)
-                    }
+                Action.onTerminate {
+                    terminationCallback.invoke(input)
                 }
 
                 if (input == 0) {
@@ -311,10 +307,8 @@ class FormulaRuntimeTest {
             }
 
             private fun Snapshot<Int, Unit>.disposeOnEffect() {
-                Action.onTerminate().onEvent {
-                    transition {
-                        terminationCallback.invoke(input)
-                    }
+                Action.onTerminate {
+                    terminationCallback.invoke(input)
                 }
 
                 if (input == 0) {
@@ -1280,11 +1274,9 @@ class FormulaRuntimeTest {
         var emissions = 0
         var terminateCallback = -1
         val formula = OnlyUpdateFormula<Int> { input ->
-            Action.onTerminate().onEvent {
-                transition {
-                    emissions += 1
-                    terminateCallback = input
-                }
+            Action.onTerminate {
+                emissions += 1
+                terminateCallback = input
             }
         }
 
@@ -1515,9 +1507,8 @@ class FormulaRuntimeTest {
             }
 
             private fun Snapshot<Unit, Unit>.notifyParentOnTermination() {
-                Action.onTerminate().onEvent {
+                Action.onTerminate {
                     relay.triggerEvent()
-                    none()
                 }
             }
         }
@@ -1561,9 +1552,8 @@ class FormulaRuntimeTest {
             }
 
             private fun Snapshot<Unit, Unit>.terminateParentOnChildTermination() {
-                Action.onTerminate().onEvent {
+                Action.onTerminate {
                     terminate()
-                    none()
                 }
             }
         }

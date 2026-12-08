@@ -71,4 +71,15 @@ interface Snapshot<out Input, State> {
         executionType: Transition.ExecutionType?,
         transition: Transition<Input, State, Event>,
     )
+
+    /**
+     * Registers an [effect] to run when this declaration is removed or the formula terminates.
+     *
+     * ```kotlin
+     * Action.onTerminate {
+     *     analytics.trackCloseEvent()
+     * }
+     * ```
+     */
+    fun Action.Companion.onTerminate(key: Any? = null, effect: () -> Unit)
 }
